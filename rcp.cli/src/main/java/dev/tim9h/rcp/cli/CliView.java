@@ -140,6 +140,7 @@ public class CliView implements Plugin {
 		}
 	}
 
+	@SuppressWarnings("null")
 	@Override
 	public Optional<Node> getNode() throws IOException {
 		var inputGrid = new GridPane();
