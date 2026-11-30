@@ -12,6 +12,7 @@ import java.util.Map;
 import java.util.Random;
 import java.util.function.Consumer;
 import java.util.jar.JarFile;
+import java.util.stream.Collectors;
 
 import org.apache.commons.lang3.StringUtils;
 import org.apache.logging.log4j.Logger;
@@ -74,13 +75,13 @@ public class ThemeServiceImpl implements ThemeService {
 		trayManager.applyStyle(stylesheet);
 
 		registerThemes(getBuiltInThemes());
-		registerThemeCommand();
+		registerThemeCommands();
 		themeCommandRegistered = true;
 
 		createShuffleMode(modeService);
 	}
 
-	public void registerThemeCommand() {
+	public void registerThemeCommands() {
 		commandsService.add(new CommandBuilder().command("theme", _ -> {
 			var current = settings.getString(SettingsConsts.THEME);
 			eventManager.echo("Current theme", StringUtils.capitalize(current));
@@ -92,7 +93,12 @@ public class ThemeServiceImpl implements ThemeService {
 				eventManager.echo("Activating theme", StringUtils.capitalize(newTheme));
 				trayManager.setSelection("Theme", theme);
 			}
-		}).children(getThemeNames()).getRoot());
+		}).children(getThemeNames()).up().command("themes", _ -> {
+			var themeNames = Arrays.stream(getThemeNames())
+					.filter(name -> !name.equalsIgnoreCase(settings.getString(SettingsConsts.THEME)))
+					.collect(Collectors.joining(", "));
+			eventManager.echo("Available themes", themeNames);
+		}).getRoot());
 	}
 
 	@Override
