@@ -104,6 +104,15 @@ $tiny-font-size: 10;
 	}
 }
 
+.tooltip.animated-label-tooltip {
+	-fx-font-family: Roboto;
+	-fx-font-size: $small-font-size;
+	-fx-border-width: 1;
+	-fx-border-radius: 5;
+	-fx-background-radius: 5;
+	-fx-padding: 6px 8px;
+}
+
 .centeredFlowPane {
 	-fx-alignment: center;
 	-fx-hgap: 10;

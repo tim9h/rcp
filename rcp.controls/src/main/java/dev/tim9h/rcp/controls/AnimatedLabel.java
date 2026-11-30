@@ -18,6 +18,8 @@ import javafx.animation.FadeTransition;
 import javafx.animation.KeyFrame;
 import javafx.animation.PauseTransition;
 import javafx.animation.Timeline;
+import javafx.application.Platform;
+import javafx.scene.control.Tooltip;
 import javafx.scene.layout.FlowPane;
 import javafx.scene.shape.Rectangle;
 import javafx.scene.text.Text;
@@ -34,6 +36,8 @@ public class AnimatedLabel extends FlowPane {
 	public static final String SETTING_TYPE_ANIMATION_INTERVAL = "ui.components.label.type.interval";
 
 	public static final String SETTING_TEXT_ANIMATION_STYLE = "ui.components.label.animations";
+
+	private static final double TOOLTIP_MAX_WIDTH = 400;
 
 	private static final String ANIMATION_TYPING = "type";
 
@@ -59,7 +63,17 @@ public class AnimatedLabel extends FlowPane {
 
 	private final PauseTransition hideDelay;
 
+	private final Tooltip tooltip;
+
+	private String fullText;
+
+	private boolean tooltipInstalled;
+
+	private List<Object> tooltipState;
+
 	private boolean animated = true;
+
+	private boolean abbreviated;
 
 	private String targetText = StringUtils.EMPTY;
 
@@ -96,7 +110,87 @@ public class AnimatedLabel extends FlowPane {
 
 		clip.heightProperty().bind(heightProperty());
 
+		tooltip = new Tooltip();
+		tooltip.getStyleClass().add("animated-label-tooltip");
+		tooltip.setWrapText(true);
+		tooltip.setMaxWidth(TOOLTIP_MAX_WIDTH);
+		tooltip.setShowDelay(Duration.millis(300));
+		tooltip.setHideDelay(Duration.ZERO);
+		tooltip.setOnShowing(_ -> applyApplicationStyling());
+		eventManager.listen(Event.EVENT_HIDDEN, _ -> Platform.runLater(tooltip::hide));
+		widthProperty().addListener((_, _, _) -> updateTooltip());
+		sceneProperty().addListener((_, _, scene) -> {
+			if (scene == null) {
+				tooltip.hide();
+			}
+		});
+
 		setText(StringUtils.EMPTY);
+	}
+
+	// Popup windows do not inherit the stylesheets of the application scene
+	private void applyApplicationStyling() {
+		var scene = getScene();
+		var tooltipScene = tooltip.getScene();
+		if (scene == null || tooltipScene == null) {
+			return;
+		}
+		tooltipScene.getStylesheets().setAll(scene.getStylesheets());
+		var root = tooltipScene.getRoot();
+		if (root != null && scene.getRoot() != null) {
+			scene.getRoot().getStyleClass().stream().filter(c -> !root.getStyleClass().contains(c))
+					.forEach(root.getStyleClass()::add);
+		}
+	}
+
+	private void updateTooltip() {
+
+		IO.println("updateTooltip " + getText() + " fullText: " + fullText + " targetText: " + targetText);
+
+		if (timeline.getStatus() == Animation.Status.RUNNING) {
+			return;
+		}
+		var displayed = getText();
+		if (displayed.isBlank()) {
+			removeTooltip();
+			return;
+		}
+		var availableWidth = getClip() == clip ? clip.getWidth() : getWidth();
+		var scene = getScene();
+		if (scene != null) {
+			// the label may grow with its text, so also compare against the visible window
+			var visibleWidth = scene.getWidth() - localToScene(0, 0).getX();
+			availableWidth = availableWidth > 0 ? Math.min(availableWidth, visibleWidth) : visibleWidth;
+		}
+		var state = List.<Object>of(displayed, StringUtils.defaultString(fullText), availableWidth);
+		if (state.equals(tooltipState)) {
+			return;
+		}
+		tooltipState = state;
+		var shortened = fullText != null && !fullText.equals(displayed);
+		var overflowing = availableWidth > 0 && textFlow.prefWidth(-1) > availableWidth + 1;
+		if (shortened || overflowing) {
+			tooltip.setText(fullText != null ? fullText : displayed);
+			Tooltip.install(this, tooltip);
+			tooltipInstalled = true;
+		} else {
+			removeTooltip(false);
+		}
+	}
+
+	private void removeTooltip() {
+		removeTooltip(true);
+	}
+
+	private void removeTooltip(boolean resetState) {
+		if (resetState) {
+			tooltipState = null;
+		}
+		if (tooltipInstalled) {
+			Tooltip.uninstall(this, tooltip);
+			tooltip.hide();
+			tooltipInstalled = false;
+		}
 	}
 
 	private void clearSettingsCache() {
@@ -181,7 +275,7 @@ public class AnimatedLabel extends FlowPane {
 	}
 
 	public void showText(String text) {
-		showText(text, null);
+		show(text, null);
 	}
 
 	/**
@@ -189,6 +283,21 @@ public class AnimatedLabel extends FlowPane {
 	 * The callback follows the latest animated target if an animation is replaced.
 	 */
 	public void showText(String text, Runnable onFinished) {
+		show(text, onFinished);
+	}
+
+	/**
+	 * Enables abbreviating shown text to the width of the application (see
+	 * {@link Settings#getCharWidth()}). The complete text is then offered in a
+	 * tooltip.
+	 */
+	public void setAbbreviated(boolean abbreviated) {
+		this.abbreviated = abbreviated;
+	}
+
+	private void show(String complete, Runnable onFinished) {
+		var text = abbreviated ? StringUtils.abbreviate(complete, Math.max(4, settings.getCharWidth())) : complete;
+		fullText = text.equals(complete) ? null : complete;
 		targetText = text;
 		if (onFinished != null) {
 			textShownCallback = onFinished;
@@ -228,6 +337,7 @@ public class AnimatedLabel extends FlowPane {
 	}
 
 	private void finishTextUpdate() {
+		updateTooltip();
 		var callback = textShownCallback;
 		textShownCallback = null;
 		if (callback != null) {
@@ -305,6 +415,7 @@ public class AnimatedLabel extends FlowPane {
 		textnode.getStyleClass().add("text");
 		textnode.getStyleClass().addAll(getStyleClass());
 		textFlow.getChildren().add(textnode);
+		removeTooltip();
 	}
 
 	public void setText(List<Text> texts) {
@@ -318,6 +429,7 @@ public class AnimatedLabel extends FlowPane {
 		});
 		textFlow.getChildren().clear();
 		textFlow.getChildren().addAll(texts);
+		removeTooltip();
 	}
 
 	public String getText() {
@@ -351,6 +463,7 @@ public class AnimatedLabel extends FlowPane {
 		hideDelay.playFromStart();
 	}
 
+	@SuppressWarnings("null")
 	public void showFadingText(int decaytime, Text... texts) {
 		var text = Arrays.stream(texts).map(Text::getText).collect(Collectors.joining());
 		showFadingText(decaytime, text);
@@ -362,6 +475,7 @@ public class AnimatedLabel extends FlowPane {
 		}
 
 		textShownCallback = null;
+		fullText = null;
 		timeline.stop();
 		fadeIn.stop();
 

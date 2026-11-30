@@ -72,18 +72,16 @@ public class MathAndQueryInputConverter extends InputConverter {
 
 	private InputResponse processNonMath(String input) {
 		var answer = queryService.query(input);
-		var maxLength = Math.max(4, settings.getCharWidth());
 		if (answer != null && StringUtils.isNotBlank(answer.getAbstractText())) {
 			var interpretation = StringUtils.defaultString(WordUtils.capitalize(answer.getEntity()));
 			return new InputResponse(Arrays.asList(interpretation), Arrays.asList(answer.getAbstractText()),
-					StringUtils.abbreviate(answer.getAbstractText(), maxLength));
+					answer.getAbstractText());
 		} else {
 			var suggestions = queryService.getSuggestions(input);
 			var suggestionsList = StringUtils.join(suggestions, ", ");
 			if (!suggestions.isEmpty()) {
-				var suggestionsLabel = StringUtils.abbreviate(suggestionsList, maxLength);
 				return new InputResponse(Arrays.asList("Suggestions"), Arrays.asList(suggestionsList),
-						suggestionsLabel);
+						suggestionsList);
 			}
 			return new InputResponse(Arrays.asList(new Text(StringUtils.EMPTY)),
 					Arrays.asList(new Text(StringUtils.EMPTY)));

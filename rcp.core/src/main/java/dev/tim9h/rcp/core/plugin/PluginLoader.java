@@ -16,7 +16,6 @@ import java.util.function.Predicate;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
-import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.Strings;
 import org.apache.logging.log4j.Logger;
 
@@ -92,18 +91,19 @@ public class PluginLoader {
 		this.pluginWhitelist = pluginWhitelist;
 	}
 
+	@SuppressWarnings("null")
 	public void initPluginCommands() {
 		//@formatter:off
 		commandsService.add(new CommandBuilder()
 			.command("plugins", _ -> {
 				var pluginlist = getPlugins().stream().map(Plugin::getName).sorted().collect(Collectors.joining(", "));
 				logger.info(() -> "Active plugins: " + pluginlist);
-				eventManager.echo("Active plugins", StringUtils.abbreviate(pluginlist, settings.getCharWidth()));
+				eventManager.echo("Active plugins", pluginlist);
 			})
 			.child("whitelist", _ -> {
 				if (!getPluginWhitelist().isEmpty()) {
 					var list = getPluginWhitelist().stream().collect(Collectors.joining(", "));
-					eventManager.echo("Whitelisted plugins", StringUtils.abbreviate(list, settings.getCharWidth()));
+					eventManager.echo("Whitelisted plugins", list);
 				} else {
 					eventManager.echo("No plugins whitelisted");
 				}
@@ -111,7 +111,7 @@ public class PluginLoader {
 			.child("blacklist", _ -> {
 				if (!getPluginBlacklist().isEmpty()) {
 					var list = getPluginBlacklist().stream().collect(Collectors.joining(", "));
-					eventManager.echo("Blacklisted plugins", StringUtils.abbreviate(list, settings.getCharWidth()));
+					eventManager.echo("Blacklisted plugins", list);
 				} else {
 					eventManager.echo("No plugins blacklisted");
 				}
@@ -180,6 +180,7 @@ public class PluginLoader {
 		return plugins;
 	}
 
+	@SuppressWarnings("null")
 	private ServiceLoader<Plugin> createServiceLoader() {
 		var jarDirectory = getJarDirectory();
 		if (jarDirectory != null) {

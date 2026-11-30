@@ -149,11 +149,13 @@ public class CliView implements Plugin {
 		lblInterpretation.setAlignment(Pos.CENTER);
 		lblInterpretation.setMinWidth(0);
 		lblInterpretation.setClipEnabled(false);
+		lblInterpretation.setAbbreviated(true);
 		lblResponse.getStyleClass().add("response-label");
 		lblResponse.setMaxWidth(Double.MAX_VALUE);
 		lblResponse.setAlignment(Pos.CENTER);
 		lblResponse.setMinWidth(0);
 		lblResponse.setClipEnabled(false);
+		lblResponse.setAbbreviated(true);
 		tfiInput.setOnSubmit(value -> {
 			this.submitInput(value);
 			tfiInput.clear();

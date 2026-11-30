@@ -101,6 +101,7 @@ public class CcTextField extends TextField {
 		}
 	}
 
+	@SuppressWarnings("null")
 	private void disableContextMenu() {
 		addEventFilter(ContextMenuEvent.CONTEXT_MENU_REQUESTED, javafx.event.Event::consume);
 	}
@@ -188,8 +189,7 @@ public class CcTextField extends TextField {
 
 	private void completeAmbiguous(UserInput userinput, List<String> suggestions) {
 		if (!suggestions.isEmpty()) {
-			eventManager.echo(StringUtils.abbreviate(suggestions.stream().collect(Collectors.joining(", ")),
-					settings.getCharWidth()));
+			eventManager.echo(suggestions.stream().collect(Collectors.joining(", ")));
 			var preceeding = userinput.getPreceeding().stream().collect(Collectors.joining(StringUtils.SPACE));
 			preceeding = preceeding.isBlank() ? StringUtils.EMPTY : preceeding + StringUtils.SPACE;
 			var commonPrefix = StringUtils.getCommonPrefix(toLowerCase(suggestions));
@@ -200,10 +200,12 @@ public class CcTextField extends TextField {
 		}
 	}
 
+	@SuppressWarnings("null")
 	private static String[] toLowerCase(List<String> list) {
 		return list.stream().map(String::toLowerCase).toArray(String[]::new);
 	}
 
+	@SuppressWarnings("null")
 	private List<String> getSuggestions(UserInput input) {
 		var node = getCommands();
 		for (var command : input.getPreceeding()) {
