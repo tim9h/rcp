@@ -117,19 +117,26 @@ public class CliView implements Plugin {
 	private void showDetailedResponse(Object[] args) {
 		if (args != null && args.length >= 2) {
 			if (args[0] instanceof String details && args[1] instanceof String response) {
-				var decaytime = AnimatedLabel.decaytime(details + response);
-				lblInterpretation.showFadingText(decaytime, details);
-				lblResponse.showFadingText(decaytime, response);
-
+				lblResponse.showFadingText(AnimatedLabel.decaytime(response), response);
+				showInterpretation(details, response);
 			} else if (args[0] instanceof List<?> details && args[1] instanceof List<?> response) {
 				var detailsText = details.stream().filter(Text.class::isInstance).map(Text.class::cast)
 						.map(Text::getText).collect(Collectors.joining());
 				var responseText = response.stream().filter(Text.class::isInstance).map(Text.class::cast)
 						.map(Text::getText).collect(Collectors.joining());
-				var decaytime = AnimatedLabel.decaytime(detailsText + responseText);
-				lblInterpretation.showFadingText(decaytime, details.toArray(new Text[0]));
-				lblResponse.showFadingText(decaytime, response.toArray(new Text[0]));
+				lblResponse.showFadingText(AnimatedLabel.decaytime(responseText), responseText);
+				showInterpretation(detailsText, responseText);
 			}
+		}
+	}
+
+	// The interpretation is hidden together with the response, which may flow for a
+	// while
+	private void showInterpretation(String details, String response) {
+		if (response.isBlank()) {
+			lblInterpretation.showFadingText(AnimatedLabel.decaytime(details), details);
+		} else {
+			lblInterpretation.showText(details);
 		}
 	}
 
@@ -156,6 +163,7 @@ public class CliView implements Plugin {
 		lblResponse.setMinWidth(0);
 		lblResponse.setClipEnabled(false);
 		lblResponse.setAbbreviated(true);
+		lblResponse.setOnHiding(lblInterpretation::hideText);
 		tfiInput.setOnSubmit(value -> {
 			this.submitInput(value);
 			tfiInput.clear();
