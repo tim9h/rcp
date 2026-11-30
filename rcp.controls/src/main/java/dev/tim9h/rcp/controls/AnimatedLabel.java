@@ -144,9 +144,6 @@ public class AnimatedLabel extends FlowPane {
 	}
 
 	private void updateTooltip() {
-
-		IO.println("updateTooltip " + getText() + " fullText: " + fullText + " targetText: " + targetText);
-
 		if (timeline.getStatus() == Animation.Status.RUNNING) {
 			return;
 		}
