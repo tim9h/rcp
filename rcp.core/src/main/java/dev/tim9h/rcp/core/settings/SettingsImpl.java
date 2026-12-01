@@ -173,6 +173,7 @@ public class SettingsImpl implements Settings {
 		return NumberUtils.createLong(getProperty(property));
 	}
 
+	@SuppressWarnings("null")
 	@Override
 	public List<String> getStringList(String property) {
 		var value = getProperty(property);
@@ -337,7 +338,7 @@ public class SettingsImpl implements Settings {
 					var split = StringUtils.split(args[0], "=");
 					persist(split[0], split[1]);
 					logger.info(() -> "Setting " + split[0] + " persisted");
-					eventManager.echo("Setting persisted", StringUtils.abbreviate(split[0] + "=" + split[1], getCharWidth()));
+					eventManager.echo("Setting persisted", split[0] + "=" + split[1]);
 				} else if (args.length == 1) {
 					var val = getString(arg);
 					eventManager.echo(arg, StringUtils.defaultIfBlank(val, "Setting not found"));
@@ -346,7 +347,7 @@ public class SettingsImpl implements Settings {
 					var val = StringUtils.join(Arrays.copyOfRange(args, 1, args.length), StringUtils.SPACE);
 					persist(key, val);
 					logger.info(() -> "Setting " + key + " persisted");
-					eventManager.echo("Setting persisted", StringUtils.abbreviate(key + "=" + val, getCharWidth()));
+					eventManager.echo("Setting persisted", key + "=" + val);
 				}
 			})
 			.command("settings", _ -> openSettingsFile())
@@ -357,8 +358,7 @@ public class SettingsImpl implements Settings {
 				.child("overwrites", _ -> {
 					var overwritesNames = getOverwrites().keySet();
 					if (!overwritesNames.isEmpty()) {
-						eventManager.echo("Overwriting",
-								StringUtils.abbreviate(StringUtils.join(overwritesNames, ", "), getCharWidth()));
+							eventManager.echo("Overwriting", StringUtils.join(overwritesNames, ", "));
 					} else {
 						eventManager.echo("No settings overwritten");
 					}

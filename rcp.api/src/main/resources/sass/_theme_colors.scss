@@ -189,6 +189,12 @@
 		}
 	}
 
+	.tooltip.animated-label-tooltip {
+		-fx-background-color: $background-color-opaque;
+		-fx-border-color: $border-color;
+		-fx-text-fill: $text-color;
+	}
+
 	.traymenu {
 		-fx-background-color: $background-color-opaque !important; 
 		-fx-border-color: $border-color !important;

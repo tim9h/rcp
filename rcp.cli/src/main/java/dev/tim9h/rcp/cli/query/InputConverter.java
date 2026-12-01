@@ -64,7 +64,7 @@ public abstract class InputConverter extends DelayedRunner {
 				Platform.runLater(() -> {
 					if (current == generation.get()) {
 						interpretation.showText(process.interpretation());
-						response.showText(process.responseFormatted());
+						response.showText(process.responseFormatted().getText());
 					}
 				});
 			}
