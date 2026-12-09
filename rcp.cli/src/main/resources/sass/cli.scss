@@ -10,9 +10,13 @@ $default-font-size: 14;
 	.text-field {
 		&.cli-input {
 			-fx-font-size: 15px;
+			-fx-min-height: 29px;
+			-fx-pref-height: 29px;
+			-fx-max-height: 29px;
 		}
 		&.highlight {
 			-fx-font-family: "Roboto Mono Regular";
+			-fx-padding: 4px 0.583333em;
 		}
 	}
 	
