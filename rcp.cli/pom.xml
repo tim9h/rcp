@@ -205,8 +205,7 @@
 											file="${project.build.directory}/${project.build.finalName}.jar"
 											todir="${image.dir}/plugins" />
 										<echo
-											file="${image.dir}/plugins/README.txt">Place
-											plugin JAR files in this directory.</echo>
+											file="${image.dir}/plugins/README.txt">Place plugin JAR files in this directory.</echo>
 									</target>
 								</configuration>
 							</execution>
