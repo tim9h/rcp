@@ -14,6 +14,7 @@ import org.apache.logging.log4j.Logger;
 
 import com.sun.jna.Native;
 import com.sun.jna.platform.win32.User32;
+import com.sun.jna.platform.win32.WinDef;
 import com.sun.jna.platform.win32.WinUser;
 import com.sun.jna.platform.win32.WinUser.WINDOWINFO;
 
@@ -45,6 +46,44 @@ public class WindowsUtils {
 			user32.SetFocus(hWnd);
 		} else {
 			logger.warn(() -> applicationTitle + " not found");
+		}
+	}
+
+	/**
+	 * Forces the window to the foreground by temporarily attaching to the input
+	 * queue of the current foreground thread, which bypasses Windows' foreground
+	 * lock.
+	 */
+	public boolean forceForeground(String windowTitle) {
+		if (!isWindows()) {
+			return false;
+		}
+		try {
+			var hWnd = user32.FindWindow(null, windowTitle);
+			if (hWnd == null) {
+				return false;
+			}
+			var foreground = user32.GetForegroundWindow();
+			if (foreground != null && foreground.equals(hWnd)) {
+				return true;
+			}
+			var currentThread = com.sun.jna.platform.win32.Kernel32.INSTANCE.GetCurrentThreadId();
+			var foregroundThread = foreground == null ? 0 : user32.GetWindowThreadProcessId(foreground, null);
+			var attached = foregroundThread != 0 && foregroundThread != currentThread
+					&& user32.AttachThreadInput(new WinDef.DWORD(currentThread), new WinDef.DWORD(foregroundThread),
+							true);
+			try {
+				user32.BringWindowToTop(hWnd);
+				return user32.SetForegroundWindow(hWnd);
+			} finally {
+				if (attached) {
+					user32.AttachThreadInput(new WinDef.DWORD(currentThread), new WinDef.DWORD(foregroundThread),
+							false);
+				}
+			}
+		} catch (RuntimeException | LinkageError e) {
+			logger.error("Unable to force window to foreground", e);
+			return false;
 		}
 	}
 
