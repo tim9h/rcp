@@ -91,7 +91,6 @@ public class PluginLoader {
 		this.pluginWhitelist = pluginWhitelist;
 	}
 
-	@SuppressWarnings("null")
 	public void initPluginCommands() {
 		//@formatter:off
 		commandsService.add(new CommandBuilder()
@@ -171,24 +170,23 @@ public class PluginLoader {
 			createServiceLoader().forEach(plugins::add);
 			plugins = plugins.stream().filter(filterCards()).sorted(new PluginNodeSorter()).toList();
 			plugins.forEach(plugin -> {
-				logger.info(() -> "Injecting " + plugin.getName());
+				logger.info(() -> "Initializing plugin " + plugin.getName());
 				injector.injectMembers(plugin);
 				initPlugin(plugin);
 			});
 			commandsService.propagateCommands();
+			logger.debug(() -> "All plugins initialized");
 			plugins.forEach(plugin -> {
 				try {
 					plugin.onAllPluginsInitialized();
 				} catch (Exception e) {
-					logger.error(() -> "Unable to notify plugin that all plugins are initialized: "
-							+ plugin.getName(), e);
+					logger.error(() -> "Unable to notify plugin that all plugins are initialized: " + plugin.getName(), e);
 				}
 			});
 		}
 		return plugins;
 	}
 
-	@SuppressWarnings("null")
 	private ServiceLoader<Plugin> createServiceLoader() {
 		var jarDirectory = getJarDirectory();
 		if (jarDirectory != null) {
