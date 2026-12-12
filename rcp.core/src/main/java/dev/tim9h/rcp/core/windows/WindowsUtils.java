@@ -48,6 +48,22 @@ public class WindowsUtils {
 		}
 	}
 
+	public boolean requestForeground(String windowTitle) {
+		if (!isWindows()) {
+			return false;
+		}
+		try {
+			var hWnd = user32.FindWindow(null, windowTitle);
+			if (hWnd == null) {
+				return false;
+			}
+			return user32.SetForegroundWindow(hWnd);
+		} catch (RuntimeException | LinkageError e) {
+			logger.error("Unable to request window foreground", e);
+			return false;
+		}
+	}
+
 	public void listAllWindows() {
 		user32.EnumWindows((hWnd, _) -> {
 			var windowText = new char[512];
