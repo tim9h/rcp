@@ -389,6 +389,7 @@ public class UiApplication extends Application {
 				WindowsBackdrop.roundCorners(stage, APPLICATION_CORNERS);
 			}
 
+			windowsUtils.forceForeground(stage.getTitle());
 			eventManager.post(new Event(Event.EVENT_SHOWN));
 			stage.requestFocus();
 			return;
@@ -402,6 +403,11 @@ public class UiApplication extends Application {
 		fade.setFromValue(HIDDEN_ROOT_OPACITY);
 		fade.setToValue(1.0);
 		fade.play();
+
+		// focus input right away so typing works during the animation
+		windowsUtils.forceForeground(stage.getTitle());
+		stage.requestFocus();
+		eventManager.post(new Event(Event.EVENT_CLI_REQUEST_FOCUS));
 
 		animatePosition(expandedY);
 
