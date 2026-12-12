@@ -176,6 +176,14 @@ public class PluginLoader {
 				initPlugin(plugin);
 			});
 			commandsService.propagateCommands();
+			plugins.forEach(plugin -> {
+				try {
+					plugin.onAllPluginsInitialized();
+				} catch (Exception e) {
+					logger.error(() -> "Unable to notify plugin that all plugins are initialized: "
+							+ plugin.getName(), e);
+				}
+			});
 		}
 		return plugins;
 	}
