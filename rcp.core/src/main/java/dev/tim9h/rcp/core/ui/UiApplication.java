@@ -389,6 +389,7 @@ public class UiApplication extends Application {
 				WindowsBackdrop.roundCorners(stage, APPLICATION_CORNERS);
 			}
 
+			windowsUtils.requestForeground(stage.getTitle());
 			eventManager.post(new Event(Event.EVENT_SHOWN));
 			stage.requestFocus();
 			return;
@@ -402,6 +403,11 @@ public class UiApplication extends Application {
 		fade.setFromValue(HIDDEN_ROOT_OPACITY);
 		fade.setToValue(1.0);
 		fade.play();
+
+		// focus input right away so typing works during the animation
+		windowsUtils.requestForeground(stage.getTitle());
+		stage.requestFocus();
+		eventManager.post(new Event(Event.EVENT_CLI_REQUEST_FOCUS));
 
 		animatePosition(expandedY);
 
@@ -504,10 +510,8 @@ public class UiApplication extends Application {
 		});
 		eventManager.listen(Event.EVENT_GPU_HIGH_LOAD, payload -> {
 			if (Boolean.parseBoolean(StringUtils.join(payload))) {
-				logger.debug(() -> "High GPU load, disabling animations");
 				settings.persistRuntime(SettingsConsts.ANIMATIONS_ENABLED, Boolean.FALSE);
 			} else {
-				logger.debug(() -> "GPU load back to normal, restoring animation preference");
 				settings.clearRuntime(SettingsConsts.ANIMATIONS_ENABLED);
 			}
 		});
