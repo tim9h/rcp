@@ -510,10 +510,8 @@ public class UiApplication extends Application {
 		});
 		eventManager.listen(Event.EVENT_GPU_HIGH_LOAD, payload -> {
 			if (Boolean.parseBoolean(StringUtils.join(payload))) {
-				logger.debug(() -> "High GPU load, disabling animations");
 				settings.persistRuntime(SettingsConsts.ANIMATIONS_ENABLED, Boolean.FALSE);
 			} else {
-				logger.debug(() -> "GPU load back to normal, restoring animation preference");
 				settings.clearRuntime(SettingsConsts.ANIMATIONS_ENABLED);
 			}
 		});
